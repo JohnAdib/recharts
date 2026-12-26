@@ -1443,7 +1443,7 @@ export function computeBarRectangles({
   xAxisTicks: TickItem[];
   yAxisTicks: TickItem[];
   stackedData: Series<Record<number, number>, DataKey<any>> | undefined;
-  precedingStackedData?: ReadonlyArray<StackSeries> | undefined;
+  precedingStackedData?: ReadonlyArray<ReadonlyMap<unknown, StackSeries[number]>> | undefined;
   /**
    * How far the segments before this one in the same stack were pushed out by their own
    * `minPointSize` inflation, indexed by data index. This segment's whole rectangle gets
@@ -1484,7 +1484,7 @@ export function computeBarRectangles({
       const hasStackGap =
         stackGap > 0 &&
         precedingStackedData?.some(series => {
-          const point = series[index];
+          const point = series.get(stackedData?.[index]?.data);
           if (point == null) {
             return false;
           }

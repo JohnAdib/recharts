@@ -34,6 +34,40 @@ function getGeometry(container: Element) {
 }
 
 describe('BarStack gap', () => {
+  it('matches stacked rows when the two bars order categories differently', () => {
+    const chart = (gap: number) => (
+      <BarChart width={300} height={300}>
+        <XAxis dataKey="month" allowDuplicatedCategory={false} hide />
+        <YAxis hide />
+        <BarStack gap={gap}>
+          <Bar
+            dataKey="a"
+            data={[
+              { month: 'Jan', a: 20 },
+              { month: 'Feb', a: 40 },
+            ]}
+            isAnimationActive={false}
+          />
+          <Bar
+            dataKey="b"
+            data={[
+              { month: 'Feb', b: 10 },
+              { month: 'Jan', b: 10 },
+            ]}
+            isAnimationActive={false}
+          />
+        </BarStack>
+      </BarChart>
+    );
+    const { container, rerender } = rechartsTestRender(chart(0));
+    const original = getGeometry(container);
+    expect(original).toHaveLength(4);
+    rerender(chart(4));
+    expect(getGeometry(container)).toEqual(
+      original.map((rect, index) => (index < 2 ? rect : { ...rect, height: rect.height - 4 })),
+    );
+  });
+
   it.each(['horizontal', 'vertical'] as const)('adds a gap in the %s layout', layout => {
     const { container, rerender } = rechartsTestRender(renderChart(undefined, layout));
     const original = getGeometry(container);

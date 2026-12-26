@@ -349,7 +349,7 @@ const selectPrecedingStackedData: (
   state: RechartsRootState,
   id: GraphicalItemId,
   isPanorama: boolean,
-) => ReadonlyArray<StackSeries> | undefined = createSelector(
+) => ReadonlyArray<ReadonlyMap<unknown, StackSeries[number]>> | undefined = createSelector(
   [selectBarStackGroups, selectSynchronisedBarSettings, selectStackedDataOfItem],
   (groups, settings, series) => {
     if (settings?.stackId == null || !settings.stackGap || series == null) {
@@ -357,7 +357,9 @@ const selectPrecedingStackedData: (
     }
     const stack = groups?.[settings.stackId]?.stackedData;
     const index = stack?.indexOf(series) ?? -1;
-    return index > 0 ? stack?.slice(0, index) : undefined;
+    return index > 0
+      ? stack?.slice(0, index).map(points => new Map(points.map(point => [point.data, point])))
+      : undefined;
   },
 );
 
